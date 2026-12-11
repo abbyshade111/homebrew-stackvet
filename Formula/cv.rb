@@ -16,14 +16,18 @@
 class Cv < Formula
   desc "Reviews an app's deployment files for unsafe and missing settings"
   homepage "https://github.com/abbyshade111/StackVet"
-  url "https://github.com/abbyshade111/StackVet/archive/refs/tags/v0.3.1.tar.gz"
-  sha256 "acecaa2ea89c76438cef20a9f304abd117c15d475078e06e8335df7c57f1688b"
+  url "https://github.com/abbyshade111/StackVet/archive/refs/tags/v0.4.0.tar.gz"
+  sha256 "35e57e67b12ee84e61ae24ecee7710498e071374af2e3048127a819b939a892b"
   license "MIT"
   head "https://github.com/abbyshade111/StackVet.git", branch: "main"
 
   depends_on "rust" => :build
 
   def install
+    # The release's source archive has no `.git`, so the build is told the commit it was tagged at, which
+    # `cv --version` names (StackVet's backlog 0738, from v0.4.0, the first release with cv's build script). Changed
+    # with `url` and `sha256` at each release; a --HEAD build has a checkout and names its own.
+    ENV["SV_GIT_COMMIT"] = "f5cbf90de85af3ef2f1b708a8cc7c071f02ed637" unless build.head?
     # --locked and --jobs 2, as `sv`'s formula says why: the versions StackVet's tests ran with, and two crates
     # at a time, since `cv` builds `sv-check` and its sixteen tree-sitter grammars too.
     system "cargo", "build", "--release", "--locked", "--jobs", "2", "-p", "cv-cli"
@@ -37,6 +41,7 @@ class Cv < Formula
     version_output = shell_output("#{bin}/cv --version")
     assert_match(/^cv \d+\.\d+\.\d+/, version_output)
     assert_match "cv #{version}", version_output unless version.head?
+    assert_match "(commit f5cbf90de85af3ef2f1b708a8cc7c071f02ed637)", version_output unless version.head?
     # A real check of a one-file folder: it reads the Dockerfile with the data installed beside it.
     (testpath/"app/Dockerfile").write "FROM node:24-alpine\nCMD [\"node\", \"index.js\"]\n"
     output = shell_output("#{bin}/cv check #{testpath}/app --no-tools --out #{testpath}/report")
