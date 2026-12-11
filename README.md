@@ -13,7 +13,7 @@ brew install abbyshade111/stackvet/sv
 sv --version
 ```
 
-That builds the latest numbered release of StackVet (0.3.1), and `sv --version` says so. To build StackVet's latest
+That builds the latest numbered release of StackVet (0.4.0), and `sv --version` says so. To build StackVet's latest
 code from its `main` instead, add `--HEAD`: `brew install --HEAD abbyshade111/stackvet/sv`.
 
 To update later: `brew upgrade sv` for the next release, or `brew upgrade --fetch-HEAD sv` if you installed with
